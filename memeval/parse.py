@@ -58,12 +58,20 @@ TAG = re.compile(r"\s*\{([^{}]*)\}\s*$")
 def read_chat(folder):
     """-> messages (what a system may see), notes (labels per message)."""
     messages, notes = [], []
-    for path in sorted(folder.glob("w[0-9][0-9].txt")):
-        week, n, sess, now = path.stem, 0, 0, None
-        for ln, raw in enumerate(path.read_text().splitlines(), 1):
-            line = raw.strip()
-            if not line:
-                continue
+    for week in sorted({p.name[:3] for p in folder.glob("w[0-9][0-9]*.txt")}):
+        n, sess, now = 0, 0, None
+        # w05.txt carries the storylines, w05b.txt everyday chat; sessions are merged by start time
+        parts = []
+        for path in sorted(folder.glob(week + "*.txt")):
+            for ln, raw in enumerate(path.read_text().splitlines(), 1):
+                line = raw.strip()
+                if line.startswith("# "):
+                    parts.append((line, []))
+                elif line and not parts:
+                    raise SourceError(f"{path.name}:{ln}: text before the first session")
+                if line:
+                    parts[-1][1].append((path, ln, line))
+        for path, ln, line in [x for _, ls in sorted(parts, key=lambda p: p[0]) for x in ls]:
             if line.startswith("# "):
                 now = dt.datetime.strptime(line[2:].strip(), "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
                 sess += 1
