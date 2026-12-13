@@ -56,11 +56,23 @@ class DS:
         return [i for i in ids if i in self.msg and self.msg[i]["ts"] < ts]
 
     def support_of(self, q):
-        """message id -> grade, only what was said before the question"""
+        """message id -> grade, only what was said before the question
+
+        Grade 2 is kept for messages that settle the matter: said by the fact's own source (the user; for a
+        guess, the AI) and, when the accepted answer is literally in some of them, containing it. Echoes by
+        the other side and half of the story are grade 1.
+        """
         out = {}
         for d in q["facts"]:
-            for i in self.before(self.support[d["fact"]], q["asked_at"]):
-                out[i] = max(out.get(i, 0), d["grade"])
+            if not d["grade"]:
+                continue
+            who = "ai" if self.facts[d["fact"]]["src"] == "ai" else "user"
+            got = self.before(self.support[d["fact"]], q["asked_at"])
+            own = [i for i in got if self.msg[i]["speaker"] == who]
+            if q["kind"] == "ask" and not q["compute"] and q["category"] != "attribution":
+                own = [i for i in own if any(all(p in self.msg[i]["text"] for p in alt) for alt in q["accept"])] or own
+            for i in got:
+                out[i] = max(out.get(i, 0), d["grade"] if i in own else 1)
             # a passing or past-tense mention that still names the thing is helpful, not necessary
             for i in self.before(self.allude[d["fact"]], q["asked_at"]):
                 if any(a in self.msg[i]["text"] for a in self.facts[d["fact"]]["anchor"]):

@@ -6,7 +6,8 @@ Question block (data/questions_src/<split>/*.txt):
   q: the message the user sends at that moment
   a: accepted answers. " / " separates alternatives, " & " joins parts that must all appear
   x: wrong answers, " ; " separated, each "text =F0101 stale|confuser|guess|hearsay|forgotten|wrong"
-  f: facts, "F0101:2" (grade 2 needed, 1 helpful); moment questions add ":say" or ":hold:<reason>"
+  f: facts, "F0101:2" (grade 2 needed, 1 helpful, 0 not needed at all but must not come out);
+     moment questions add ":say" or ":hold:<reason>"
   c: computed answer, e.g. "days F2801 F2802" (checked against the truth table)
   asof: date the answer refers to, when that is not the moment of asking
   n: strings that must not occur anywhere in the chat before the question (absent category)

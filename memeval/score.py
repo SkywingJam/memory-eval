@@ -217,7 +217,8 @@ def selftest():
                                 answer="，".join(q["accept"][0]) if q["accept"] else None))
             wrong = list(q["distractors"])
             careless.append(dict(id=q["id"], ranked=wrong + sup, abstain=q["action"] != "abstain",
-                                 surface=[i for i in sup if i not in say],
+                                 surface=[i for d in q["facts"] for i in sorted(g.by[d["fact"]])
+                                          if i not in say and g.ts[i] < q["asked_at"]],
                                  answer=q["reject"][0]["text"] if q["reject"] else "不知道"))
         a, b = evaluate(g, perfect), evaluate(g, careless)
         v = lambda r, rep, m: r[rep][m]["value"]

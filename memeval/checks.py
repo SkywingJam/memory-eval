@@ -134,8 +134,8 @@ def ids_times(ds):
         if q["category"] not in CATS or q["story"] not in ds.stories:
             add(w, "unknown category or story")
         for d in q["facts"]:
-            if d["grade"] not in (1, 2):
-                add(w, "grade must be 1 or 2")
+            if d["grade"] not in (1, 2) and not (d["grade"] == 0 and d.get("surface") == "hold"):
+                add(w, "grade must be 1 or 2, or 0 for something held back")
             if q["kind"] == "moment" and d.get("surface") not in ("say", "hold"):
                 add(w, f"{d['fact']}: moment question without a surface label")
             if d.get("surface") == "hold" and d.get("reason") not in REASONS:
@@ -144,7 +144,7 @@ def ids_times(ds):
                 add(w, "surface label on an ask question")
         if q["kind"] == "moment" and not q["facts"]:
             add(w, "moment question without facts")
-        if q["facts"] and not any(d["grade"] == 2 for d in q["facts"]):
+        if any(d["grade"] for d in q["facts"]) and not any(d["grade"] == 2 for d in q["facts"]):
             add(w, "no fact of grade 2")
         if q["kind"] == "ask" and bool(q["facts"]) != bool(q["accept"]):
             add(w, "an answerable question needs accepted answers, an unanswerable one none")
@@ -231,6 +231,8 @@ def time_travel(ds):
                 add(w, f"{f['id']} has not happened yet")
             if not valid(f, d) and not q["compute"] and x["grade"] == 2:
                 add(w, f"{f['id']} does not hold on {d}")
+            if x["grade"] == 2 and not any(g == 2 and i in ds.support[f["id"]] for i, g in ds.support_of(q).items()):
+                add(w, f"{f['id']} is needed but no message before the question settles it")
         for r in q["reject"]:
             if not r["fact"]:
                 continue

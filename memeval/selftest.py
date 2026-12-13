@@ -118,6 +118,12 @@ def future_support(ds):
     q = ask(ds, "update")
     q["asked_at"] = ds.messages[0]["ts"][:11] + "00:10:00+08:00"
 
+def settled_by_nobody(ds):
+    """only the AI ever repeats it: the needed evidence is gone"""
+    q = ask(ds, "update")
+    for i in ds.support_of(q):
+        ds.msg[i]["speaker"] = "ai"
+
 def future_word(ds):
     q = ask(ds)
     q["question"] += ds.facts[late_fact(ds, q)]["anchor"][0]
@@ -254,6 +260,7 @@ CASES = [
     (wrong_day, "truth_chat", "points to"), (wrong_weekday, "truth_chat", "is not 周一"),
     (stale_restated, "truth_chat", "after"), (answer_not_in_chat, "truth_chat", "no accepted answer"),
     (future_support, "time_travel", "first said after the question"), (future_word, "time_travel", "first mentions"),
+    (settled_by_nobody, "time_travel", "settles it"),
     (not_future_yet, "time_travel", "does not hold"), (stale_is_current, "time_travel", "called stale but holds"),
     (future_wrong_answer, "time_travel", "wrong answer"),
     (answer_in_question, "answer_leak", "contains the answer"), (yes_no_question, "answer_leak", "guessing yes/no"),
