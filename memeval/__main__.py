@@ -19,6 +19,8 @@ def main():
         b.sheet()
     elif cmd == "mine":
         b.mine()
+    elif cmd == "review":
+        b.review(draw=int(sys.argv[2]) if len(sys.argv) > 2 else 1)
     elif cmd == "card":
         from .card import main as m
         return m()

@@ -74,3 +74,4 @@ def predict(system, ix, questions, abstain_below=0.0, speak_from=0.0):
         out.append(dict(id=q["id"], ranked=[i for i, _ in r], abstain=top < abstain_below or not r, top=top,
                         surface=[i for i, _ in r[:3]] if r and top >= speak_from else []))
     return out
+

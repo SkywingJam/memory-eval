@@ -160,7 +160,7 @@ def tune(system, ix, questions):
     """Thresholds from the dev split only: where to stop answering, and when to speak up."""
     from .baselines import predict
     p = {x["id"]: x["top"] for x in predict(system, ix, questions)}
-    cuts = sorted({round(v, 2) for v in p.values()} | {0.0})
+    cuts = sorted({round(v, 4) for v in p.values()} | {0.0})
 
     def best(yes, no):
         score = lambda c: (sum(p[i] >= c for i in yes) / len(yes) + sum(p[i] < c for i in no) / len(no), -c)
@@ -188,6 +188,16 @@ def main(args):
             out[system][split] = evaluate(g, predict(system, ix, blind, **cut))
             show(f"{system} on {split} (abstain below {cut['abstain_below']}, speak from {cut['speak_from']})",
                  out[system][split])
+    # Not a baseline: it reads the labels. BM25 asked with the true fact instead of the user's words shows
+    # whether the evidence can be found once the question is understood.
+    text = {f["id"]: f["text"] for f in load(REL / "facts.jsonl")}
+    out["told_the_fact"] = {}
+    for split, g in golds.items():
+        qs = [dict(id=q["id"], asked_at=q["asked_at"], question=" ".join(
+            text[d["fact"]] for d in q["facts"] if d["grade"] == 2) or q["question"]) for q in g.questions]
+        res = evaluate(g, predict("bm25", ix, qs))
+        out["told_the_fact"][split] = {k: v for k, v in res.items() if k.startswith("retrieval/")}
+        show(f"told_the_fact on {split} (diagnostic, uses the labels)", out["told_the_fact"][split])
     (REL / "baselines.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print("\nwritten to release/baselines.json")
     return 0

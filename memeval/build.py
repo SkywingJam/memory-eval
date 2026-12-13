@@ -159,6 +159,18 @@ def sheet(per_cat=26):
             print(f"{c} ({len(picks)}):", " ".join(picks))
 
 
+def review(k=20, draw=1):
+    """Questions drawn at random, with their evidence, for reading by eye."""
+    ds = DS()
+    for q in rng("review", draw).sample(ds.questions, k):
+        print(f"\n[{q['id']}] {q['src']} {q['asked_at'][:16]} {q['kind']} -> {ds.action(q)}\n  Q: {q['question']}")
+        print("  ok:", q["accept"], " wrong:", [(r["text"], r["why"]) for r in q["reject"]], q["absent_terms"] or "")
+        for d in q["facts"]:
+            print("  fact", d["fact"], d["grade"], d.get("surface", ""), d.get("reason") or "", ds.facts[d["fact"]]["text"])
+        for i, g in ds.support_of(q).items():
+            print(f"    {g} {i} {ds.msg[i]['ts'][:16]} {ds.msg[i]['speaker']}: {ds.msg[i]['text']}")
+
+
 def mine(k=40):
     """Untagged messages by the user, drawn at random: raw material for the mined questions."""
     ds = DS()
