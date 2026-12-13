@@ -1,0 +1,33 @@
+{"id": "P00", "type": "person", "name": "闻溪", "alias": ["闻溪"], "desc": "本人，31 岁，图案设计师，住青岛"}
+{"id": "P01", "type": "ai", "name": "豆绿", "alias": ["豆绿"], "desc": "AI 伙伴"}
+{"id": "P02", "type": "person", "name": "闻柏年", "alias": ["爸", "爸爸"], "desc": "父亲，退休的货轮轮机长，住烟台"}
+{"id": "P03", "type": "person", "name": "秦素云", "alias": ["妈", "妈妈"], "desc": "母亲，退休的小学音乐老师，住烟台"}
+{"id": "P04", "type": "person", "name": "闻澜", "alias": ["姐", "姐姐"], "desc": "姐姐，住苏州，做审计"}
+{"id": "P05", "type": "person", "name": "陆衡", "alias": ["陆衡"], "desc": "前男友，2024 年 12 月分手"}
+{"id": "P06", "type": "person", "name": "贺峤", "alias": ["贺峤"], "desc": "4 月认识，6 月在一起，船舶检验员"}
+{"id": "P07", "type": "person", "name": "罗蔓", "alias": ["罗蔓"], "desc": "最好的朋友"}
+{"id": "P08", "type": "person", "name": "丁可", "alias": ["丁可"], "desc": "听潮里的室友"}
+{"id": "P09", "type": "person", "name": "周敏", "alias": ["周敏"], "desc": "澜芥布艺的主管"}
+{"id": "P10", "type": "person", "name": "乔未", "alias": ["乔未", "乔姐"], "desc": "半亩墙的老板"}
+{"id": "P11", "type": "person", "name": "林博", "alias": ["小林"], "desc": "澜芥布艺的打样师傅"}
+{"id": "P12", "type": "person", "name": "林思沅", "alias": ["小林"], "desc": "半亩墙的设计助理"}
+{"id": "P13", "type": "person", "name": "陈砚秋", "alias": ["陈老师"], "desc": "陶艺老师"}
+{"id": "P14", "type": "person", "name": "陈立群", "alias": ["陈老师"], "desc": "高中班主任，教地理"}
+{"id": "P15", "type": "person", "name": "孙杰", "alias": ["阿杰"], "desc": "租房中介"}
+{"id": "P16", "type": "person", "name": "秦杰", "alias": ["阿杰"], "desc": "表弟，学轮机"}
+{"id": "P17", "type": "person", "name": "王阿姨（楼下）", "alias": ["王阿姨"], "desc": "听潮里楼下邻居，养鹦鹉"}
+{"id": "P18", "type": "person", "name": "王阿姨（合唱团）", "alias": ["王阿姨"], "desc": "妈妈合唱团的搭档"}
+{"id": "P19", "type": "pet", "name": "年糕（猫）", "alias": ["年糕"], "desc": "闻溪的橘白猫，3 岁"}
+{"id": "P20", "type": "pet", "name": "年糕（狗）", "alias": ["年糕"], "desc": "贺峤的柯基，4 岁"}
+{"id": "P21", "type": "person", "name": "李医生（牙医）", "alias": ["李医生"], "desc": "口腔诊所的牙医"}
+{"id": "P22", "type": "person", "name": "李医生（兽医）", "alias": ["李医生"], "desc": "宠物医院的兽医"}
+{"id": "P23", "type": "place", "name": "蓝房子（咖啡店）", "alias": ["蓝房子"], "desc": "澜芥布艺旁边的咖啡店"}
+{"id": "P24", "type": "place", "name": "蓝房子（民宿）", "alias": ["蓝房子"], "desc": "厦门的民宿"}
+{"id": "P25", "type": "person", "name": "小柚", "alias": ["小柚"], "desc": "姐姐的女儿，7 岁"}
+{"id": "P26", "type": "person", "name": "外婆", "alias": ["外婆"], "desc": "2021 年去世"}
+{"id": "P27", "type": "person", "name": "邢教练", "alias": ["邢教练", "老邢"], "desc": "驾校教练"}
+{"id": "P28", "type": "person", "name": "阿莫", "alias": ["阿莫"], "desc": "理发师"}
+{"id": "P29", "type": "person", "name": "董房东", "alias": ["董房东", "老董"], "desc": "雾松路的房东"}
+{"id": "P30", "type": "person", "name": "罗蔓的老公", "alias": ["罗蔓老公"], "desc": "罗蔓的丈夫"}
+{"id": "P31", "type": "org", "name": "澜芥布艺", "alias": ["澜芥", "澜芥布艺"], "desc": "旧公司，做家纺花型"}
+{"id": "P32", "type": "org", "name": "半亩墙", "alias": ["半亩墙"], "desc": "新公司，壁纸工作室"}

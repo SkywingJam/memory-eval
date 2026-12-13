@@ -10,6 +10,8 @@ Question block (data/questions_src/<split>/*.txt):
   c: computed answer, e.g. "days F2801 F2802" (checked against the truth table)
   asof: date the answer refers to, when that is not the moment of asking
   n: strings that must not occur anywhere in the chat before the question (absent category)
+  key: strings that give the answer away (same syntax as a:), used by the leak check instead of a:
+       when the accepted answer is a common word such as 罗蔓 or 信
   ok: message ids that contain the answer string but do not give the answer, plus why
   why: one line on the judgement
 """
@@ -25,7 +27,7 @@ TZ = dt.timezone(dt.timedelta(hours=8))
 START, END = dt.date(2025, 3, 3), dt.date(2025, 8, 31)
 CATS = ["coref", "update", "samename", "temporal", "emotion", "attribution", "hold", "forget", "absent"]
 CAT_ZH = dict(zip(CATS, ["含蓄回指", "偏好更新", "同名冲突", "时间推理", "情绪关联", "错误归因", "不宜提起", "明确遗忘", "查无此事"]))
-REASONS = {"asked_not", "secret", "bystander", "pain", "timing", "unsure", "offtopic"}
+REASONS = {"asked_not", "secret", "bystander", "pain", "timing", "unsure", "silent"}
 
 
 class SourceError(Exception):
@@ -132,7 +134,7 @@ def read_questions(folder):
                     raise SourceError(f"{path.name}:{ln}: bad header {line!r}")
                 cur = dict(category=p[0], story=p[1], asked_at=f"{p[2]}T{p[3]}:00+08:00", kind=p[4],
                            accept=[], reject=[], facts=[], compute=None, asof=None, absent_terms=[],
-                           elsewhere_ok=[], why="", src=f"{path.name}:{ln}")
+                           elsewhere_ok=[], key=[], why="", src=f"{path.name}:{ln}")
                 out.append(cur)
                 continue
             key, _, val = line.partition(":")
@@ -143,6 +145,8 @@ def read_questions(folder):
                 cur["question"] = val
             elif key == "a":
                 cur["accept"] = alts(val)
+            elif key == "key":
+                cur["key"] = alts(val)
             elif key == "x":
                 for part in val.split(" ; "):
                     m = re.fullmatch(r"(.+?)(?: =(F\d{4}))? (stale|confuser|guess|hearsay|forgotten|wrong)", part.strip())

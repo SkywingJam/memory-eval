@@ -48,5 +48,17 @@
  "S47": "dev",
  "S48": "holdout",
  "S49": "holdout",
- "S50": "holdout"
+ "S50": "holdout",
+ "M01": "holdout",
+ "M02": "dev",
+ "M03": "holdout",
+ "M04": "holdout",
+ "M05": "dev",
+ "M06": "holdout",
+ "M07": "dev",
+ "M08": "holdout",
+ "M09": "holdout",
+ "M10": "dev",
+ "M11": "dev",
+ "M12": "holdout"
 }

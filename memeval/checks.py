@@ -242,7 +242,7 @@ def time_travel(ds):
         if q["category"] != "absent":
             said = q["question"] + " " + " ".join(p for alt in q["accept"] for p in alt)
             for a, ts in first.items():
-                if len(a) >= 2 and a in said and ts >= t and not (q["compute"] and a.isdigit()):
+                if len(a) >= 2 and a in said and t <= ts < "9999" and not (q["compute"] and a.isdigit()):
                     add(w, f"uses “{a}”, which the chat first mentions at {ts[:16]}")
             for a, b in DATE.findall(q["question"]):
                 x = dt.date(2025, cn2int(a), cn2int(b))
@@ -280,12 +280,15 @@ def answer_leak(ds):
         if mine >= 0.5 and mine > max([s for a, s in score.items() if a not in {" ".join(x) for x in q["accept"]}] or [0]):
             add(w, f"wording alone picks the answer out of the pool ({mine:.2f})")
         sup = ds.support_of(q)
+        keys = q["key"] or q["accept"]
+        if q["category"] == "attribution" and not q["key"]:
+            keys = [[a] for d in q["facts"] if d["grade"] == 2 for a in ds.facts[d["fact"]]["anchor"]]
         for m in ds.messages:
             if m["ts"] >= q["asked_at"]:
                 break
             if m["id"] in sup or m["id"] in q["elsewhere_ok"]:
                 continue
-            for alt in q["accept"]:
+            for alt in keys:
                 if all(p in m["text"] for p in alt):
                     add(w, f"{m['id']} repeats the answer {alt} but is not listed as support: {m['text'][:40]}")
                     break

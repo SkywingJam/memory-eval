@@ -49,3 +49,15 @@ S47|学语言|update coref
 S48|摔坏的平板|coref temporal
 S49|妈妈的生日礼物|coref emotion
 S50|热水器和董房东|temporal coref
+M01|叶子太抢|coref
+M02|食堂阿姨|coref
+M03|失恋打八折的花店|coref
+M04|旧购物清单|coref
+M05|黄瓜色的包|coref
+M06|散伙饭|coref
+M07|楼顶的鱼|coref temporal
+M08|空墙|coref
+M09|空调坏了|coref
+M10|蜗牛墙|coref
+M11|大雨靴|coref
+M12|鹿角树枝|coref

@@ -313,4 +313,7 @@ def main():
                 missed += 1
                 print(f"  MISS  {name}: {fn.__name__} not reported by {check}")
         print(f"self-test on {name}: {caught} of {len(CASES)} damaged samples caught, {skipped} not applicable")
+    if real.questions and (ROOT / "release/holdout/questions.jsonl").exists():
+        from .score import selftest
+        missed += selftest()
     return missed

@@ -61,6 +61,10 @@ class DS:
         for d in q["facts"]:
             for i in self.before(self.support[d["fact"]], q["asked_at"]):
                 out[i] = max(out.get(i, 0), d["grade"])
+            # a passing or past-tense mention that still names the thing is helpful, not necessary
+            for i in self.before(self.allude[d["fact"]], q["asked_at"]):
+                if any(a in self.msg[i]["text"] for a in self.facts[d["fact"]]["anchor"]):
+                    out.setdefault(i, 1)
         return out
 
     def action(self, q):
@@ -83,7 +87,7 @@ def release_question(ds, q):
                 if i not in sup:
                     bad[i] = r["why"]
     return dict(id=q["id"], split=q["split"], category=q["category"], story=q["story"],
-                origin="mined" if q["story"].startswith("M") else "planned",
+                origin="mined" if any(ds.facts[d["fact"]]["origin"] == "mined" and d["grade"] == 2 for d in q["facts"]) else "planned",
                 asked_at=q["asked_at"], kind=q["kind"], question=q["question"], action=ds.action(q),
                 facts=q["facts"], accept=q["accept"], reject=q["reject"], support=sup, distractors=bad,
                 compute=q["compute"], asof=q["asof"], why=q["why"])
@@ -111,7 +115,7 @@ def build():
 def make_split():
     """Assign stories to dev/holdout before any question exists. Balance per category, fixed seed."""
     ds = DS()
-    ids = sorted(ds.stories)
+    ids = sorted(i for i in ds.stories if i.startswith("S"))
     r = rng("split")
     best = None
     for _ in range(20000):
@@ -125,6 +129,10 @@ def make_split():
         if best is None or cost < best[0]:
             best = (cost, dev)
     out = {i: "dev" if i in best[1] else "holdout" for i in ids}
+    # stories mined from random messages came later: their own draw, so the first one stays as it was
+    late = sorted(i for i in ds.stories if i.startswith("M"))
+    dev = set(rng("split mined").sample(late, round(len(late) * 0.45)))
+    out.update({i: "dev" if i in dev else "holdout" for i in late})
     (ROOT / "data/splits.json").write_text(json.dumps(out, indent=1) + "\n")
     print(Counter(out.values()), "cost", round(best[0], 4))
 
