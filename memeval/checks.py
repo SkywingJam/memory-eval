@@ -552,5 +552,12 @@ def run(skip_selftest=False, partial=False):
         print(f"  {'FAIL' if got else 'ok  '}  {name}: {len(got)}")
         for _, w, p in got[:60]:
             print(f"        {w}: {p}")
+    if not partial:
+        from .build import stale
+        old = stale()
+        bad += len(old)
+        print(f"  {'FAIL' if old else 'ok  '}  release: {len(old)}")
+        for p in old:
+            print(f"        release/{p} is not what the sources build; run build")
     print("all checks pass" if not bad else f"{bad} problems")
     return int(bad > 0)

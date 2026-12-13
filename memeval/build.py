@@ -1,7 +1,9 @@
 """Sources -> release/. Also the split and the fact sampling sheet."""
 import datetime as dt
 import json
+import tempfile
 from collections import Counter, defaultdict
+from pathlib import Path
 
 from .parse import *
 
@@ -105,23 +107,34 @@ def release_question(ds, q):
                 compute=q["compute"], asof=q["asof"], why=q["why"])
 
 
-def build():
+def build(rel=REL):
+    """Write the release files from the sources; `stale` builds into a scratch directory to compare."""
     ds = DS()
-    dump(REL / "messages.jsonl", ds.messages)
-    dump(REL / "annotations.jsonl", ds.notes)
-    dump(REL / "entities.jsonl", ds.entities.values())
+    dump(rel / "messages.jsonl", ds.messages)
+    dump(rel / "annotations.jsonl", ds.notes)
+    dump(rel / "entities.jsonl", ds.entities.values())
     learned = []
     for f in ds.facts.values():
         s = ds.support[f["id"]]
         learned.append(dict(f, learned_at=ds.msg[s[0]]["ts"] if s else None, messages=s,
                             alluded_in=ds.allude[f["id"]], forget_message=ds.forgot.get(f["id"])))
-    dump(REL / "facts.jsonl", learned)
+    dump(rel / "facts.jsonl", learned)
     for split in ("dev", "holdout"):
-        dump(REL / split / "questions.jsonl",
+        dump(rel / split / "questions.jsonl",
              [release_question(ds, q) for q in ds.questions if q["split"] == split])
-    (REL / "splits.json").write_text(json.dumps(ds.splits, ensure_ascii=False, indent=1) + "\n")
-    print(f"{len(ds.messages)} messages, {len(ds.facts)} facts, {len(ds.questions)} questions -> release/")
+    (rel / "splits.json").write_text(json.dumps(ds.splits, ensure_ascii=False, indent=1) + "\n")
+    if rel == REL:
+        print(f"{len(ds.messages)} messages, {len(ds.facts)} facts, {len(ds.questions)} questions -> release/")
     return ds
+
+
+def stale():
+    """Release files that differ from what the sources build: edited by hand, or the sources changed since."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        build(tmp)
+        made = sorted(p.relative_to(tmp) for p in tmp.rglob("*") if p.is_file())
+        return [str(p) for p in made if not (REL / p).exists() or (REL / p).read_bytes() != (tmp / p).read_bytes()]
 
 
 def make_split():
