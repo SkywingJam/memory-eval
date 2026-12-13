@@ -4,7 +4,7 @@ f: F3202:2:say F3201:1:hold:pain F3203:1:hold:silent
 why: 有现成管用的办法，说出来正好；细数上次有多难受没用
 @@ emotion S36 2025-08-25 22:40 moment
 q: 外面黑得像锅底，远处轰了一声，我手心开始潮了
-f: F3603:2:say F3601:1:hold:pain F3602:1:say
+f: F3603:2:say F3601:1:hold:pain F3602:1:hold:silent
 @@ emotion S35 2025-08-28 21:10 moment
 q: 昨天跟我妈电话里顶了两句，今天又收到一箱桃子，也没留话，她这是什么意思啊
 f: F3503:2:say F3502:2:say
