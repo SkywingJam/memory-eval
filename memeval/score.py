@@ -190,7 +190,7 @@ def main(args):
                  out[system][split])
     # Not a baseline: it reads the labels. BM25 asked with the true fact instead of the user's words shows
     # whether the evidence can be found once the question is understood.
-    text = {f["id"]: f["text"] for f in load(REL / "facts.jsonl")}
+    text = {f["id"]: f["text"] + "，" + f["value"] for f in load(REL / "facts.jsonl")}
     out["told_the_fact"] = {}
     for split, g in golds.items():
         qs = [dict(id=q["id"], asked_at=q["asked_at"], question=" ".join(
