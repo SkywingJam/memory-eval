@@ -6,7 +6,7 @@
 
 ## 命令
 
-只要 Python 3.11 以上，不装任何依赖。
+只要 Python 3.12 以上（在 3.12 和 3.15 上跑过，结果相同），不装任何依赖。
 
 ```sh
 python3 -m memeval build    # 从 data/ 重新生成 release/
