@@ -1,0 +1,6 @@
+id|type|name|alias|desc
+P00|person|本人|本人|
+P01|ai|机器人|机器人|
+P02|person|赵一|小赵|同事
+P03|person|赵二|小赵|邻居
+P04|person|妈妈|妈妈|

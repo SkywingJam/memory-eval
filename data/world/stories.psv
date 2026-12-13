@@ -1,0 +1,51 @@
+id|title|cats
+S01|咖啡和胃|update attribution temporal
+S02|从夜跑到攀岩|update temporal coref
+S03|搬家和两个阿杰|samename update temporal
+S04|换工作和两个小林|samename attribution temporal
+S05|两个陈老师|samename coref temporal
+S06|贺峤和两只年糕|samename temporal emotion
+S07|两个李医生|samename temporal
+S08|两个王阿姨|samename coref
+S09|两个蓝房子|samename coref temporal
+S10|前男友陆衡|hold emotion
+S11|爸爸的肺结节|hold emotion temporal
+S12|罗蔓的孩子|hold emotion
+S13|姐姐的婚姻|attribution hold
+S14|借给丁可的钱|temporal update
+S15|新家的门锁|forget
+S16|梅子酒那晚|forget emotion
+S17|罗蔓家里的事|forget coref
+S18|那次面试|forget
+S19|贺峤的旧事|forget coref
+S20|称体重|forget
+S21|医院里碰见周敏|forget
+S22|香菜和芹菜|attribution update
+S23|新家失眠|attribution emotion
+S24|豆绿这个名字|attribution coref
+S25|别人眼里的贺峤|attribution
+S26|小时候怕什么|attribution coref
+S27|盐田纪事|coref temporal
+S28|丢了又找到的戒指|coref temporal
+S29|和爸爸一起看剧|coref update
+S30|巷口的早饭|coref update
+S31|灯塔梦|coref emotion
+S32|提案前发慌|emotion hold
+S33|外婆和桂花糕|emotion hold update
+S34|潮间带|coref emotion temporal
+S35|和妈妈吵架|emotion hold
+S36|怕打雷|emotion coref
+S37|考驾照|temporal hold
+S38|阳台的番茄|temporal coref
+S39|三针疫苗|temporal
+S40|夜航读书会|temporal update
+S41|头发|update temporal
+S42|怎么称呼她|update
+S43|早晚提醒|update
+S44|怎么上班|update temporal
+S45|国庆去哪|update
+S46|吃辣和周一吃素|update attribution
+S47|学语言|update coref
+S48|摔坏的平板|coref temporal
+S49|妈妈的生日礼物|coref emotion
+S50|热水器和董房东|temporal coref
