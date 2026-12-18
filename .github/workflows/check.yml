@@ -1,0 +1,31 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: build reproduces release/
+        run: |
+          python -m memeval build
+          git diff --exit-code release/
+      - name: check (self-test on damaged samples, then all data)
+        run: python -m memeval check
+      - name: score and card reproduce the committed numbers
+        run: |
+          python -m memeval score
+          python -m memeval card
+          git diff --exit-code release/ DATA_CARD.md DATA_CARD.zh.md

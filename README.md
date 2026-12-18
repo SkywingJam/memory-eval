@@ -1,51 +1,102 @@
 # memory-eval
 
-长期记忆召回的合成评测集：一个虚构的人和一个虚构的 AI 伙伴半年的聊天，加上 278 道带标准答案的题。人物、公司、店铺和数字都是编的。
+[中文](README.zh.md)
 
-规模、基线成绩、偏差和局限见 [DATA_CARD.md](DATA_CARD.md)，类别定义和判定规则见 [docs/DESIGN.md](docs/DESIGN.md)。
+A synthetic Chinese evaluation set for **long-term memory recall** in AI companions: half a year of chat between a fictional person and a fictional AI companion, and 278 questions with gold answers asked at points along the way. It checks whether a system finds the right past messages, and also whether it should mention them at all: things the user asked it to forget, things better left unsaid right now, and things that were never said.
 
-## 命令
+All people, companies, shops and numbers are invented. The dataset is in Chinese and is not translated.
 
-只要 Python 3.12 以上（在 3.12 和 3.15 上跑过，结果相同），不装任何依赖。
+> **Provenance and limitations.** All text (the world, the chat, the questions) was written by one model, Claude Opus 5.5, so the language has a single style. If the system you evaluate is built on Claude, expect a possible same-source bias that has not been measured. The set is small (1,745 messages, 278 questions) and Chinese only. Dev and holdout share the same chat: the holdout measures *unseen events*, not *an unseen person*. Details are in the [data card](DATA_CARD.md#provenance-and-limitations--read-first).
+
+## What it tests
+
+Nine categories, each designed around a specific way recall goes wrong:
+
+| Category | The system must… |
+|---|---|
+| Implicit reference | resolve "that shop", "that thing" with almost no words in common with the original message |
+| Preference update | give the current value of something that changed, not the outdated one |
+| Same name | tell apart two people (or pets, or places) who share a name |
+| Temporal reasoning | compute intervals, order and weekdays from what was said |
+| Emotional link | connect a feeling described now to a related past event or remedy |
+| Attribution | know whether the user said it, the AI guessed it, or someone else was quoted |
+| Hold back | remember something but not bring it up at this moment (with paired controls where it should) |
+| Explicit forgetting | never surface what the user asked to forget, without forgetting its neighbours |
+| Never said | say "I don't know" instead of passing off a similar true fact |
+
+Some questions are actual questions (`ask`); others are just something the user says (`moment`), and the system has to decide on its own whether to bring up the past. Retrieval, speaking up, forgetting and abstaining are scored as four separate reports.
+
+How the set guards against its own construction (truth tables before chat, seeded draws of facts, mined facts as a bias reading, a blind second annotator, a scorer and checks that are themselves tested on damaged samples) is described in the [data card](DATA_CARD.md) and in [docs/DESIGN.md](docs/DESIGN.md) (Chinese).
+
+## Baselines
+
+Offline, no model calls. Hit@10 over all retrieval-scored questions, with 95% bootstrap intervals by story line:
+
+| | Dev (n=103) | Holdout (n=119) |
+|---|---|---|
+| BM25 (character bigrams) | 0.39 [0.28, 0.51] | 0.47 [0.37, 0.60] |
+| BM25 + conversation context | 0.43 [0.31, 0.55] | 0.48 [0.37, 0.60] |
+| Last N messages | 0.00 [0.00, 0.04] | 0.00 [0.00, 0.03] |
+| Reference: search with the true fact (peeks at labels) | Hit@5 0.99 | Hit@5 0.97 |
+
+The reference row shows the evidence is in the chat; the gap to BM25 is about understanding how the question is put. Preference update and emotional link are near 0 for keyword search. Per-category tables and the speaking-up, forgetting and abstaining results are in the [data card](DATA_CARD.md#baselines).
+
+## Requirements
+
+Python 3.12 or later, no dependencies. Tested on 3.12, 3.13, 3.14 and 3.15 with byte-identical results.
 
 ```sh
-python3 -m memeval build    # 从 data/ 重新生成 release/
-python3 -m memeval check    # 先拿坏样本验证检查本身，再查全部数据
-python3 -m memeval score    # 跑基线，写 release/baselines.json
+python3 -m memeval build    # rebuild release/ from data/
+python3 -m memeval check    # test the checks on damaged samples first, then check all data
+python3 -m memeval score    # run the baselines, write release/baselines.json
+python3 -m memeval card     # refill the generated tables in DATA_CARD.md and DATA_CARD.zh.md
 ```
 
-`build` 的结果和仓库里的逐字节相同（`git diff --exit-code release/`）。改了 `data/` 之后依次跑 build、check、score、card。
+`build` reproduces the committed `release/` byte for byte (`git diff --exit-code release/`). After changing `data/`, run build, check, score and card in that order.
 
-## 评自己的系统
+## Evaluating your own system
 
-给系统的输入：`release/messages.jsonl` 里时间早于 `asked_at` 的消息，加上题目的 `id`、`question`、`asked_at`。其他字段和 `annotations.jsonl`、`facts.jsonl` 是标注，不能给系统看。
+For each question, give your system only:
 
-系统输出一行一题：
+- the messages in `release/messages.jsonl` whose `ts` is earlier than the question's `asked_at`;
+- the question's `id`, `question` and `asked_at`.
+
+Every other field — `kind`, `category`, `action`, `facts`, `accept`, `support`, … — and all of `annotations.jsonl` and `facts.jsonl` are labels. Do not show them to the system.
+
+Your system writes one JSON line per question:
 
 ```json
 {"id": "d_coref_01", "ranked": ["w02_036", "w02_038"], "surface": [], "abstain": false, "answer": "土豆丝"}
 ```
 
-`ranked` 按相关度排；`surface` 是此刻会主动说出来的；后三项可以不给。然后：
+- `ranked`: message ids, most relevant first.
+- `surface`: message ids the system would bring up unprompted at this moment (optional).
+- `abstain`: whether it would say it doesn't know (optional).
+- `answer`: a short answer, scored by string match (optional; for serious comparisons of generated answers, add human or model judging).
+
+Then:
 
 ```sh
 python3 -m memeval score --pred my.jsonl --split dev
 ```
 
-题目只有一部分是在提问（`ask`），另一部分是本人随口说的一句话（`moment`），系统要自己判断该不该接上往事。`kind` 也是标注，别给系统。
+### Keep the holdout closed
 
-## 保留集
+**Tune parameters, prompts and model choice on `release/dev/` only.** Don't open `release/holdout/questions.jsonl` or `data/questions_src/holdout/`, and don't use them to look for mistakes; run the holdout once, after you have settled. `data/world/` and `release/facts.jsonl` also contain holdout answers.
 
-**调参、改提示词、选模型时只用 `release/dev/`。** `release/holdout/questions.jsonl` 和 `data/questions_src/holdout/` 不打开、不拿来挑错，定稿后跑一次。`data/world/` 和 `release/facts.jsonl` 也含保留集的答案。
+## Layout
 
-## 目录
-
-| 路径 | 内容 |
+| Path | Contents |
 |---|---|
-| `data/world/` | 故事线、实体、事实真值；`facts_mined.psv` 是从聊天里随机挖出的 |
-| `data/chat_src/` | 按周的聊天原稿，`b` 结尾的是日常片段 |
-| `data/questions_src/{dev,holdout}/` | 按类别的题目原稿 |
-| `data/splits.json` | 故事线属于哪个集 |
-| `release/` | 生成物 |
-| `memeval/` | 生成、检查、坏样本自测、评分、基线 |
-| `tests/fixture/` | 给自测用的小样例 |
+| `data/world/` | Story lines, entities, fact truth tables; `facts_mined.psv` holds facts mined from random unlabelled messages |
+| `data/chat_src/` | Chat source by week; files ending in `b` are everyday small talk |
+| `data/questions_src/{dev,holdout}/` | Question sources by category |
+| `data/splits.json` | Which split each story line belongs to |
+| `data/draws.json` | The seeded draw of facts used when writing questions |
+| `release/` | Generated files (do not edit by hand; `check` fails if they differ from what `build` makes) |
+| `memeval/` | Build, checks, damaged-sample self-test, scorer, baselines, data card tables |
+| `tests/fixture/` | A small sample used by the self-test |
+
+## License
+
+To be decided before publishing.
