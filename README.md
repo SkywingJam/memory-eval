@@ -102,4 +102,4 @@ python3 -m memeval score --pred my.jsonl --split dev
 - **Code** (`memeval/`, `tests/`, `.github/`): [MIT](LICENSE).
 - **Dataset and documentation** (`data/`, `release/`, `docs/`, `README*.md`, `DATA_CARD*.md`): [CC BY 4.0](LICENSE-DATA).
 
-When reusing the dataset, credit it as: *memory-eval by SkywingJam, https://github.com/SkywingJam/memory-eval, CC BY 4.0*, and say if you changed it.
+When reusing the dataset, credit it as: *memory-eval by SkywingJam, <https://github.com/SkywingJam/memory-eval>, CC BY 4.0*, and say if you changed it.

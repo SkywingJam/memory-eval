@@ -59,4 +59,4 @@ python3 -m memeval score --pred my.jsonl --split dev
 - **代码**（`memeval/`、`tests/`、`.github/`）：[MIT](LICENSE)。
 - **数据和文档**（`data/`、`release/`、`docs/`、`README*.md`、`DATA_CARD*.md`）：[CC BY 4.0](LICENSE-DATA)。
 
-转用数据时请注明：*memory-eval，SkywingJam，https://github.com/SkywingJam/memory-eval，CC BY 4.0*；改动过的要说明。
+转用数据时请注明：*memory-eval，SkywingJam，<https://github.com/SkywingJam/memory-eval>，CC BY 4.0*；改动过的要说明。
